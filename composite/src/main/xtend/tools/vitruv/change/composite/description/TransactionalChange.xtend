@@ -1,5 +1,6 @@
 package tools.vitruv.change.composite.description
 
+import tools.vitruv.change.atomic.MaturityLevelEnum
 import tools.vitruv.change.composite.description.VitruviusChange
 import tools.vitruv.change.interaction.UserInteractionBase
 import tools.vitruv.change.composite.MetamodelDescriptor
@@ -23,6 +24,8 @@ interface TransactionalChange<Element> extends VitruviusChange<Element> {
 	}
 
 	def void setUserInteractions(Iterable<UserInteractionBase> userInputs)
+
+	def MaturityLevelEnum getMaturityLevel()
 
 	override TransactionalChange<Element> copy()
 }
