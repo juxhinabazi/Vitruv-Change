@@ -84,6 +84,8 @@ class MaturityAwareChangePropagationTest {
     val corrView = modelRepository.getCorrespondenceModel()
     corrView.addCorrespondenceBetween(sourceElement, targetElement, null)
 
+    preindexAllEObjects()
+
     specProvider = createTestSpecificationProvider()
     changePropagator = new ChangePropagator(
       modelRepository,
@@ -171,13 +173,58 @@ class MaturityAwareChangePropagationTest {
       r.singleValuedContainmentEReference.id = "newSourceElement"
     ])
     val propagated = changePropagator.propagateChange(change)
-    assertNotNull(propagated)
+    assertTrue(propagated.size == 0)
+  }
+
+  @Test
+  def void testDraftToDraftPropagationAllowed() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.DRAFT, [ r |
+      r.singleValuedContainmentEReference.id = "mutatedInDraft"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size > 0)
+  }
+
+  @Test
+  def void testDraftToReviewPropagationBlocked() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.DRAFT, [ r |
+      r.singleValuedContainmentEReference.id = "mutatedInDraft"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size == 0)
   }
 
   @Test
   def void testDraftToFinalPropagationBlocked() {
     val change = recordEditWithMaturity(MaturityLevelEnum.DRAFT, [ r |
       r.singleValuedContainmentEReference.id = "mutatedInDraft"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size > 0)
+  }
+
+  @Test
+  def void testReviewToDraftPropagationAllowed() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.REVIEWED, [ r |
+      r.singleValuedContainmentEReference.id = "reviewedChange"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size > 0)
+  }
+
+  @Test
+  def void testReviewToReviewPropagationAllowed() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.REVIEWED, [ r |
+      r.singleValuedContainmentEReference.id = "reviewedChange"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size > 0)
+  }
+
+  @Test
+  def void testReviewToFinalPropagationBlocked() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.REVIEWED, [ r |
+      r.singleValuedContainmentEReference.id = "reviewedChange"
     ])
     val propagated = changePropagator.propagateChange(change)
     assertTrue(propagated.size == 0)
@@ -189,16 +236,25 @@ class MaturityAwareChangePropagationTest {
       r.singleValuedContainmentEReference.id = "finalChange"
     ])
     val propagated = changePropagator.propagateChange(change)
-    assertNotNull(propagated)
+    assertTrue(propagated.size > 0)
   }
 
   @Test
-  def void testSameLevelMaturityPropagationAllowed() {
-    val change = recordEditWithMaturity(MaturityLevelEnum.REVIEWED, [ r |
-      r.singleValuedContainmentEReference.id = "reviewedChange"
+  def void testFinalToReviewPropagationAllowed() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.FINAL, [ r |
+      r.singleValuedContainmentEReference.id = "finalChange"
     ])
     val propagated = changePropagator.propagateChange(change)
-    assertNotNull(propagated)
+    assertTrue(propagated.size > 0)
+  }
+
+  @Test
+  def void testFinalToFinalPropagationAllowed() {
+    val change = recordEditWithMaturity(MaturityLevelEnum.FINAL, [ r |
+      r.singleValuedContainmentEReference.id = "finalChange"
+    ])
+    val propagated = changePropagator.propagateChange(change)
+    assertTrue(propagated.size > 0)
   }
 
   @Test
