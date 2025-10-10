@@ -8,12 +8,15 @@ import org.apache.logging.log4j.LogManager
 import org.eclipse.emf.ecore.EObject
 import org.eclipse.emf.ecore.resource.Resource
 import org.eclipse.xtend.lib.annotations.FinalFieldsConstructor
+import tools.vitruv.change.atomic.MaturityLevelEnum
 import tools.vitruv.change.atomic.uuid.Uuid
 import tools.vitruv.change.composite.description.CompositeChange
 import tools.vitruv.change.composite.description.PropagatedChange
 import tools.vitruv.change.composite.description.TransactionalChange
 import tools.vitruv.change.composite.description.VitruviusChange
 import tools.vitruv.change.composite.description.VitruviusChangeFactory
+import tools.vitruv.change.composite.maturity.MaturityChangeStrategy
+import tools.vitruv.change.composite.maturity.impl.MaturityChangeStrategyImpl
 import tools.vitruv.change.interaction.InternalUserInteractor
 import tools.vitruv.change.interaction.UserInteractionBase
 import tools.vitruv.change.interaction.UserInteractionFactory
@@ -34,6 +37,7 @@ class ChangePropagator {
 	val ChangePropagationSpecificationProvider changePropagationProvider
 	val InternalUserInteractor userInteractor
 	val ChangePropagationMode changePropagationMode
+	val MaturityChangeStrategy maturityChangeStrategy = new MaturityChangeStrategyImpl
 
 	/**
 	 * Creates a change propagator to which changes can be passed, which are
@@ -97,23 +101,37 @@ class ChangePropagator {
 			checkState(!change.affectedEObjects.isNullOrEmpty, "There are no objects affected by this change:%s%s",
 				System.lineSeparator, change)
 
+			val isOriginalChange = previous === null
+
+			// Maturity gate: original change always allowed; propagated changes checked
+			if (!isOriginalChange && !isMature(change)) {
+				logger.debug("Skipping propagation of immature change: " + change)
+				// Ensure interactions collected so far are attached to the change
+				change.userInteractions = userInteractions
+				// Record a propagated change with no consequences, preserving pipeline shape
+				val emptyComposite = VitruviusChangeFactory.instance.createCompositeChange(emptyList())
+				val propagatedChange = new PropagatedChange(change, emptyComposite)
+				return List.of(propagatedChange)
+			}
+
+			// Only install interactor & observers if we actually propagate
 			val userInteractorChange = installUserInteractorForChange(change)
 			changePropagationProvider.forEach[registerObserver(this)]
 			userInteractor.registerUserInputListener(this)
 
 			val propagationResultChanges = try {
-					sourceChange.affectedEObjectsMetamodelDescriptors.flatMap [
-						changePropagationProvider.getChangePropagationSpecifications(it) => [
-							forEach[it.userInteractor = outer.userInteractor]
-						]
-					].toSet.flatMapFixed [
-						propagateChangeForChangePropagationSpecification(change, it)
+				sourceChange.affectedEObjectsMetamodelDescriptors.flatMap [
+					changePropagationProvider.getChangePropagationSpecifications(it) => [
+						forEach[it.userInteractor = outer.userInteractor]
 					]
-				} finally {
-					userInteractor.deregisterUserInputListener(this)
-					changePropagationProvider.forEach[deregisterObserver(this)]
-					userInteractorChange.close()
-				}
+				].toSet.flatMapFixed [
+					propagateChangeForChangePropagationSpecification(change, it)
+				]
+			} finally {
+				userInteractor.deregisterUserInputListener(this)
+				changePropagationProvider.forEach[deregisterObserver(this)]
+				userInteractorChange.close()
+			}
 
 			if (logger.isDebugEnabled) {
 				logger.debug(
@@ -148,14 +166,14 @@ class ChangePropagator {
 				it.containsConcreteChange
 			]
 			val nonLeafChanges = if (changePropagationMode == ChangePropagationMode.TRANSITIVE_EXCEPT_LEAVES) {
-					nonEmptyChanges.filter [
-						val targetSpecifications = changePropagationProvider.getChangePropagationSpecifications(
-							it.affectedEObjectsMetamodelDescriptor)
-						return targetSpecifications.size > 1
-					]
-				} else {
-					nonEmptyChanges
-				}
+				nonEmptyChanges.filter [
+					val targetSpecifications = changePropagationProvider.getChangePropagationSpecifications(
+						it.affectedEObjectsMetamodelDescriptor)
+					return targetSpecifications.size > 1
+				]
+			} else {
+				nonEmptyChanges
+			}
 			val nextPropagations = nonLeafChanges.mapFixed [
 				new ChangePropagation(outer, it, this)
 			]
@@ -205,6 +223,45 @@ class ChangePropagator {
 			}
 		}
 
+		def private boolean isMature(TransactionalChange<EObject> change) {
+			val isOriginalChange = previous === null
+			if (isOriginalChange) {
+				return true
+			}
+
+			try {
+				val sourceMaturity = change.maturityLevel ?: getSourceModelMaturity(change)
+				val targetMaturity = getTargetModelMaturity(change)
+
+				if (sourceMaturity === null || targetMaturity === null) {
+					return true
+				}
+
+				val maturityOrder = #["DRAFT", "REVIEWED", "FINAL"]
+				val sourceRank = maturityOrder.indexOf(sourceMaturity.toString)
+				val targetRank = maturityOrder.indexOf(targetMaturity.toString)
+
+				if (sourceRank < 0 || targetRank < 0) {
+					return true
+				}
+
+				return sourceRank >= targetRank
+			} catch (Exception e) {
+				logger.warn("Could not determine model maturities, defaulting to allow propagation: " + e.message)
+				return true
+			}
+		}
+
+		def private MaturityLevelEnum getSourceModelMaturity(TransactionalChange<EObject> change) {
+			// todo: add logic to retrieve maturity - assume it works for now
+			return MaturityLevelEnum.DRAFT
+		}
+
+		def private MaturityLevelEnum getTargetModelMaturity(TransactionalChange<EObject> change) {
+			// todo: add logic to retrieve maturity - assume it works for now
+			return MaturityLevelEnum.FINAL
+		}
+
 		override objectCreated(EObject createdObject) {
 			createdObjects += createdObject
 		}
@@ -226,7 +283,7 @@ class ChangePropagator {
 	def private Iterable<TransactionalChange<EObject>> getTransactionalChangeSequence(VitruviusChange<EObject> change) {
 		switch (change) {
 			case !change.containsConcreteChange: emptyList()
-			TransactionalChange<EObject>: List.of(change)
+			TransactionalChange<EObject>: maturityChangeStrategy.splitByMaturity(List.of(change))
 			CompositeChange<EObject, ?>: change.changes.flatMap[transactionalChangeSequence]
 			default: throw new IllegalStateException("Unexpected change type: " + change.class.simpleName)
 		}

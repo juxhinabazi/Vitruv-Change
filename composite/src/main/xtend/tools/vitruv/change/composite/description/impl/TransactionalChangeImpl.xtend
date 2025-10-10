@@ -11,6 +11,7 @@ import org.eclipse.emf.ecore.EPackage
 import org.eclipse.emf.ecore.InternalEObject
 import org.eclipse.emf.ecore.util.EcoreUtil
 import tools.vitruv.change.atomic.EChange
+import tools.vitruv.change.atomic.MaturityLevelEnum
 import tools.vitruv.change.atomic.eobject.CreateEObject
 import tools.vitruv.change.atomic.eobject.DeleteEObject
 import tools.vitruv.change.atomic.eobject.EObjectExistenceEChange
@@ -116,6 +117,14 @@ class TransactionalChangeImpl<Element> implements TransactionalChange<Element> {
 		checkNotNull(userInteractions, "Interactions must not be null")
 		this.userInteractions.clear()
 		this.userInteractions += userInteractions
+	}
+
+	override MaturityLevelEnum getMaturityLevel() {
+		if (eChanges.empty) {
+			return MaturityLevelEnum.DRAFT
+		} else {
+			return eChanges.get(0).maturity ?: MaturityLevelEnum.DRAFT
+		}
 	}
 	
 	def protected getClonedEChanges() {

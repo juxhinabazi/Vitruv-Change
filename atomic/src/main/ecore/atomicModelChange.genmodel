@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/tools.vitruv.change.atomic/target/generated-sources/ecore" modelPluginID="tools.vitruv.change.atomic"
-    modelName="atomicModelChange" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
+    xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" modelDirectory="/tools.vitruv.change.atomic/target/generated-sources/ecore"
+    modelPluginID="tools.vitruv.change.atomic" modelName="atomicModelChange" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
     importerID="org.eclipse.emf.importer.ecore" complianceLevel="5.0" copyrightFields="false"
-    usedGenPackages="platform:/resource/org.eclipse.emf.ecore/model/Ecore.genmodel#//ecore" operationReflection="true"
-    importOrganizing="true">
+    operationReflection="true" importOrganizing="true">
   <foreignModel>atomicModelChange.ecore</foreignModel>
   <genPackages prefix="Atomic" basePackage="tools.vitruv.change" disposableProviderFactory="true"
       ecorePackage="atomicModelChange.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="atomicModelChange.ecore#//MaturityLevelEnum">
+      <genEnumLiterals ecoreEnumLiteral="atomicModelChange.ecore#//MaturityLevelEnum/DRAFT"/>
+      <genEnumLiterals ecoreEnumLiteral="atomicModelChange.ecore#//MaturityLevelEnum/REVIEWED"/>
+      <genEnumLiterals ecoreEnumLiteral="atomicModelChange.ecore#//MaturityLevelEnum/FINAL"/>
+    </genEnums>
     <genClasses image="false" ecoreClass="atomicModelChange.ecore#//EChange">
       <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//EChange/Element"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute atomicModelChange.ecore#//EChange/maturity"/>
     </genClasses>
     <genClasses image="false" ecoreClass="atomicModelChange.ecore#//AdditiveEChange">
       <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//AdditiveEChange/Element"/>
@@ -21,7 +26,8 @@
       <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//SubtractiveEChange/Value"/>
       <genOperations ecoreOperation="atomicModelChange.ecore#//SubtractiveEChange/getOldValue"/>
     </genClasses>
-    <nestedGenPackages prefix="Eobject" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//eobject">
+    <nestedGenPackages prefix="Eobject" basePackage="tools.vitruv.change.atomic" disposableProviderFactory="true"
+        ecorePackage="atomicModelChange.ecore#//eobject">
       <genClasses image="false" ecoreClass="atomicModelChange.ecore#//eobject/EObjectAddedEChange">
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//eobject/EObjectAddedEChange/Element"/>
         <genFeatures notify="false" createChild="false" propertySortChoices="true"
@@ -47,7 +53,8 @@
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//eobject/DeleteEObject/Element"/>
       </genClasses>
     </nestedGenPackages>
-    <nestedGenPackages prefix="Root" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//root">
+    <nestedGenPackages prefix="Root" basePackage="tools.vitruv.change.atomic" disposableProviderFactory="true"
+        ecorePackage="atomicModelChange.ecore#//root">
       <genDataTypes ecoreDataType="atomicModelChange.ecore#//root/Resource"/>
       <genClasses image="false" ecoreClass="atomicModelChange.ecore#//root/RootEChange">
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//root/RootEChange/Element"/>
@@ -62,7 +69,8 @@
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//root/RemoveRootEObject/Element"/>
       </genClasses>
     </nestedGenPackages>
-    <nestedGenPackages prefix="Feature" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature">
+    <nestedGenPackages prefix="Feature" basePackage="tools.vitruv.change.atomic" disposableProviderFactory="true"
+        ecorePackage="atomicModelChange.ecore#//feature">
       <genClasses image="false" ecoreClass="atomicModelChange.ecore#//feature/FeatureEChange">
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/FeatureEChange/Element"/>
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/FeatureEChange/Feature"/>
@@ -83,7 +91,8 @@
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/UnsetFeature/Element"/>
         <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/UnsetFeature/Feature"/>
       </genClasses>
-      <nestedGenPackages prefix="Single" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/single">
+      <nestedGenPackages prefix="Single" basePackage="tools.vitruv.change.atomic.feature"
+          disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/single">
         <genClasses image="false" ecoreClass="atomicModelChange.ecore#//feature/single/ReplaceSingleValuedFeatureEChange">
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/single/ReplaceSingleValuedFeatureEChange/Element"/>
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/single/ReplaceSingleValuedFeatureEChange/Feature"/>
@@ -95,7 +104,8 @@
               body="Value _newValue = this.getNewValue();&#xA;Feature _affectedFeature = this.getAffectedFeature();&#xA;&lt;%java.lang.Object%> _defaultValue = _affectedFeature.getDefaultValue();&#xA;boolean _equals = &lt;%java.util.Objects%>.equals(_newValue, _defaultValue);&#xA;return (!_equals);"/>
         </genClasses>
       </nestedGenPackages>
-      <nestedGenPackages prefix="List" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/list">
+      <nestedGenPackages prefix="List" basePackage="tools.vitruv.change.atomic.feature"
+          disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/list">
         <genClasses image="false" ecoreClass="atomicModelChange.ecore#//feature/list/UpdateSingleListEntryEChange">
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/list/UpdateSingleListEntryEChange/Element"/>
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/list/UpdateSingleListEntryEChange/Feature"/>
@@ -112,7 +122,8 @@
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/list/RemoveFromListEChange/Value"/>
         </genClasses>
       </nestedGenPackages>
-      <nestedGenPackages prefix="Attribute" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/attribute">
+      <nestedGenPackages prefix="Attribute" basePackage="tools.vitruv.change.atomic.feature"
+          disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/attribute">
         <genClasses image="false" ecoreClass="atomicModelChange.ecore#//feature/attribute/UpdateAttributeEChange">
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/attribute/UpdateAttributeEChange/Element"/>
         </genClasses>
@@ -140,7 +151,8 @@
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/attribute/ReplaceSingleValuedEAttribute/Value"/>
         </genClasses>
       </nestedGenPackages>
-      <nestedGenPackages prefix="Reference" disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/reference">
+      <nestedGenPackages prefix="Reference" basePackage="tools.vitruv.change.atomic.feature"
+          disposableProviderFactory="true" ecorePackage="atomicModelChange.ecore#//feature/reference">
         <genClasses image="false" ecoreClass="atomicModelChange.ecore#//feature/reference/UpdateReferenceEChange">
           <genTypeParameters ecoreTypeParameter="atomicModelChange.ecore#//feature/reference/UpdateReferenceEChange/Element"/>
           <genOperations ecoreOperation="atomicModelChange.ecore#//feature/reference/UpdateReferenceEChange/isContainment"
