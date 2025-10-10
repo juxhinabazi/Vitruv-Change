@@ -7,14 +7,15 @@ import tools.vitruv.change.atomic.MaturityLevelEnum
 import tools.vitruv.change.composite.description.TransactionalChange
 import tools.vitruv.change.composite.description.VitruviusChangeFactory
 import tools.vitruv.change.composite.maturity.MaturityChangeStrategy
+import tools.vitruv.change.composite.maturity.DefaultMaturityFactory
 
 /**
  * Default implementation of MaturityChangeStrategy that splits TransactionalChanges
  * based on the maturity levels of their contained EChanges.
  */
 class MaturityChangeStrategyImpl implements MaturityChangeStrategy {
-	
 	val VitruviusChangeFactory factory = VitruviusChangeFactory.getInstance()
+	val DefaultMaturityFactory defaultMaturityFactory = DefaultMaturityFactory.getInstance()
 	
 	override <Element> splitByMaturity(List<TransactionalChange<Element>> transactionalChanges) {
 		val result = new ArrayList<TransactionalChange<Element>>()
@@ -74,13 +75,13 @@ class MaturityChangeStrategyImpl implements MaturityChangeStrategy {
 	
 	/**
 	 * Gets the effective maturity level of an EChange. If the EChange has no maturity set,
-	 * defaults to DRAFT.
+	 * return default maturity.
 	 * 
 	 * @param eChange the EChange to get the maturity for
 	 * @return the effective maturity level
 	 */
 	private def MaturityLevelEnum getEffectiveMaturity(EChange<?> eChange) {
-		return eChange.maturity ?: MaturityLevelEnum.DRAFT
+		return eChange.maturity ?: defaultMaturityFactory.defaultMaturity
 	}
 	
 	/**

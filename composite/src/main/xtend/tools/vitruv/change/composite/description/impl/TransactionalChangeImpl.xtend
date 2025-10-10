@@ -29,6 +29,7 @@ import tools.vitruv.change.atomic.root.RemoveRootEObject
 import tools.vitruv.change.atomic.root.RootEChange
 import tools.vitruv.change.composite.MetamodelDescriptor
 import tools.vitruv.change.composite.description.TransactionalChange
+import tools.vitruv.change.composite.maturity.DefaultMaturityFactory
 import tools.vitruv.change.interaction.UserInteractionBase
 
 import static com.google.common.base.Preconditions.checkNotNull
@@ -39,6 +40,7 @@ import static extension edu.kit.ipd.sdq.commons.util.java.lang.IterableUtil.mapF
 class TransactionalChangeImpl<Element> implements TransactionalChange<Element> {
 	var List<? extends EChange<Element>> eChanges
 	val List<UserInteractionBase> userInteractions = new ArrayList()
+	val DefaultMaturityFactory defaultMaturityFactory = DefaultMaturityFactory.getInstance()
 
 	new(Iterable<? extends EChange<Element>> eChanges) {
 		this.eChanges = checkNotNull(eChanges, "eChanges").toList
@@ -121,9 +123,9 @@ class TransactionalChangeImpl<Element> implements TransactionalChange<Element> {
 
 	override MaturityLevelEnum getMaturityLevel() {
 		if (eChanges.empty) {
-			return MaturityLevelEnum.DRAFT
+			return defaultMaturityFactory.defaultMaturity
 		} else {
-			return eChanges.get(0).maturity ?: MaturityLevelEnum.DRAFT
+			return eChanges.get(0).maturity ?: defaultMaturityFactory.getDefaultMaturity
 		}
 	}
 	
